@@ -1,0 +1,40 @@
+name: Nightly Pyodide wheels
+
+on:
+  schedule:
+    # Nightly build at 3:42 A.M.
+    - cron: "42 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Pyodide wheels
+    if: github.repository == 'scikit-learn/scikit-learn-release'
+    uses: ./.github/workflows/build-wheels-pyodide.yml
+    with:
+      ref: main
+
+  # Push to https://anaconda.org/scientific-python-nightly-wheels/scikit-learn
+  # WARNING: this job overwrites any existing WASM wheels.
+  nightly_upload:
+    name: Upload Pyodide wheels to Anaconda.org
+    runs-on: ubuntu-latest
+    permissions: {}
+    environment: upload_anaconda
+    needs: [build]
+
+    steps:
+      - name: Download wheel artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: wheelhouse/
+          merge-multiple: true
+
+      - name: Push to Anaconda PyPI index
+        uses: scientific-python/upload-nightly-action@5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0 # 0.6.6
+        with:
+          artifacts_path: wheelhouse/
+          anaconda_nightly_upload_token: ${{ secrets.SCIKIT_LEARN_NIGHTLY_UPLOAD_TOKEN }}
