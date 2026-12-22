@@ -1,6 +1,9 @@
 name: Build Pyodide wheels
 
 on:
+  pull_request:
+    branches:
+      - main
   # Reusable entry point. Callers pass `ref` (scikit-learn SHA/branch/PR merge ref):
   # - nightly-pyodide.yml: scikit-learn@main, then uploads to Anaconda
   workflow_call:

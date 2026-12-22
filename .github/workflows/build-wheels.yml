@@ -1,9 +1,10 @@
 name: Build sdist and wheels
 
 on:
-  pull_request:
-    branches:
-      - main
+  # TODO temporary commenting to avoid triggering full build wheels while iterating on Pyodide.
+  # pull_request:
+  #   branches:
+  #     - main
   # Reusable entry point. Callers pass `ref` (scikit-learn SHA/branch/PR merge ref):
   # - nightly.yml: scikit-learn@main, then uploads to Anaconda
   # - scikit-learn wheels.yml: PR head when the commit has [cd build]
